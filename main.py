@@ -1,4 +1,4 @@
-from fastapi import FastAPI,HTTPException,status
+from fastapi import FastAPI,HTTPException,status,Request
 import heplers
 from storage import write_data,fetch_data, update_data
 
@@ -42,6 +42,20 @@ def return_calls(priority:str|None = None,status:str|None = None):
         value_to_return = list(filter(lambda d:d['status']==status,value_to_return))
     return value_to_return
 
+@app.get('/tickets/summary')
+def get_summary():  
+    data = fetch_data()
+    total = len(data)
+    open = len(list(filter(lambda d:d['status']=='OPEN',data)))
+    in_progress = len(list(filter(lambda d:d['status']=='IN_PROGRESS',data)))
+    closed = len(list(filter(lambda d:d['status']=='CLOSED',data)))
+    high_proiotity = len(list(filter(lambda d:d['status'] in ['OPEN','IN_PROGRESS'] or d['priority']=='HIGH',data)))
+    return {'total': total,
+            'open': open,
+            'in_progress': in_progress,
+            'closed': closed,
+            'high_priority_active': high_proiotity}
+
 @app.get('/tickets/{ticket_id}')
 def get_ticket_by_id(ticket_id:int):
     try:
@@ -71,7 +85,7 @@ def update_status(ticket_id:int,status:str):
     return {'status':status}
 
 @app.delete('/tickets/{ticket_id}')
-def delete_ticket(ticket_id):
+def delete_ticket(ticket_id:int):
     try:
         heplers.validate_id(ticket_id)
         heplers.validate_status_closed(ticket_id)
@@ -83,21 +97,9 @@ def delete_ticket(ticket_id):
     data.pop(ticket_idx)
     update_data(data)
     return {'status_code':204}
-            
-@app.get('/tickets/summary')
-def get_summary():
-    data = fetch_data()
-    total = len(data)
-    open = len(list(filter(lambda d:d['status']=='OPEN')))
-    in_progress = len(list(filter(lambda d:d['status']=='IN_PROGRESS')))
-    closed = len(list(filter(lambda d:d['status']=='CLOSED')))
-    high_proiotity = len(list(filter(lambda d:d['status'] in ['OPEN','IN_PROGRESS'] or d['priority']=='HIGH')))
-    return {"total": total,
-            "open": open,
-            "in_progress": in_progress,
-            "closed": closed,
-            "high_priority_active": high_proiotity
-            }
 
-    
-    
+@app.middleware('http')
+async def log_request(request:Request,call_next):
+    response = await call_next(request)
+    print(f'{request.method} {request.url.path} -> {response.status_code}')
+    return response

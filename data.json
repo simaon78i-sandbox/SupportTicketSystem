@@ -4,7 +4,23 @@
     "title": "Internet problem",
     "description": "No internet connection",
     "priority": "HIGH",
+    "id": 1,
+    "status": "OPEN"
+  },
+  {
+    "customer_name": "David",
+    "title": "Internet problem",
+    "description": "No internet connection",
+    "priority": "HIGH",
     "id": 2,
+    "status": "OPEN"
+  },
+  {
+    "customer_name": "David",
+    "title": "Internet problem",
+    "description": "No internet connection",
+    "priority": "HIGH",
+    "id": 3,
     "status": "OPEN"
   }
 ]
