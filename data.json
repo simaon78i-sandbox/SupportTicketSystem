@@ -1,0 +1,10 @@
+[
+  {
+    "customer_name": "David",
+    "title": "Internet problem",
+    "description": "No internet connection",
+    "priority": "HIGH",
+    "id": 2,
+    "status": "OPEN"
+  }
+]
