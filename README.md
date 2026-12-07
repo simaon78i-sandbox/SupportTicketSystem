@@ -1,4 +1,6 @@
 # This is fastapi project that simulate support tickets system
+# using FastApi Python library and with Uvicorn server engine
+
 
 ## To run the project use:
 
